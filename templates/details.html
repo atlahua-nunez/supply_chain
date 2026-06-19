@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %} Material Details {% endblock %}
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+{% block content %}
+    <h1>Detailed view</h1>    
+    <div>
+        <strong>Part Number: </strong> {{ item.part_number }}
+    </div>
+    <div>
+        <strong>Supplier: </strong> {{ item.supplier }}
+    </div>
+    <div>
+        <strong>Description: </strong> {{ item.description }}
+    </div>   
+    <div>
+        <strong>Addtion Date: </strong> {{ item.addition_date }}
+    </div> 
+    <div>
+        <strong>Price: </strong> {{ item.price }}
+    </div>  
+    <div>
+        <strong>Lead Time: </strong> {{ item.lead_time }}
+    </div>  
+    <div>
+        <strong>MOQ: </strong> {{ item.moq }}
+    </div>  
+    
+
+{% endblock %}
+{% block footer %}{% endblock %}

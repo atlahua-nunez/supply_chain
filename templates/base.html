@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% block head %}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+        <title>{% block title %}{% endblock %}</title>
+        
+    {% endblock %}
+</head>
+<body>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+    
+    <div class="container-fluid">
+            <div class="row">
+                    <div class="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary" tabindex="-1">
+                        <div id="sidebarMenu" class="bg-body-tertiary">
+                            <div class="d-md-flex flex-column p-0 pt-lg-3 overflow-y-auto">
+                                <nav class="col-md-3 col-lg-2 bg-body-tertiary min-vh-100">
+                                    <div class="container-fluid">
+                                        <a  class="navbar-brand mb-0 h1" href="{{ url_for('home') }}">Home</a>
+                                        <span>
+                                        <a  class="navbar-brand" href="{{ url_for('add_material') }}">Add</a>
+                                        <span>
+                                        <a  class="navbar-brand" href="{{ url_for('material_reception') }}">Warehouse</a>
+                                        <span>
+                                        <a  class="navbar-brand" href="{{ url_for('import_material') }}">Import</a>
+                                        <span>
+                                        <a  class="navbar-brand" href="{{ url_for('new_po') }}">New PO</a>
+                                        <span>
+                                        <a  class="navbar-brand" href="{{ url_for('material_db')}}">Materials DB</a>
+                                        <span>
+                                    </div>
+                                </nav>  
+                            </div>
+                        </div>
+                    </div>   
+                    <main class="col-md-9 col-lg-10 py-4">
+                        <div id='content'>
+                            {% block content %}{% endblock %}
+                        </div>
+                    </main> 
+                </div>
+
+    
+
+    {% block scripts %}
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    {% endblock %}
+
+
+    
+</body>
+</html>

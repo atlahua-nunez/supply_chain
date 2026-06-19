@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %} All POs {% endblock %}
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+{% block content %}
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered">
+            <thead class="table-dark">
+                <th>{{ form.po_number.label }}</th>
+                <th>{{ form.po_creation_date.label }}</th>
+                <th>{{ form.supplier.label }}</th>
+                <th>{{ form.po_status.label }}</th>
+                <th>{{ form.po_total.label }}</th>
+            </thead>
+            <tbody>
+                {% for po in all_pos %}   
+                    <tr>
+                        <td><a href="{{ url_for('view_po_details', po_number=po.po_number) }}">{{ po.po_number }}</a></td>
+                        <td>{{ po.po_creation_date }}</td>
+                        <td>{{ po.supplier }}</td>
+                        <td>{{ po.po_status }}</td>
+                        <td>{{ po.po_total }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

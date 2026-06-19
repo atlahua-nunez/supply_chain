@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}PO Details{% endblock %}
+
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+{% block content %}
+    <div>
+        <h2>
+            Purchase Order Details
+        </h2>
+    </div>
+    <div>
+        <p><strong>PO Number: </strong> {{ po_number.po_number }}</p>
+        <p><strong>Status: </strong>{{ po_number.po_status }}</p>
+    </div>
+    <div>
+        <p><strong>Date of Creation: </strong>{{ po_number.po_creation_date }}</p>
+        <p><strong>Total: </strong>{{ po_number.po_total }}</p>
+    </div>
+
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Part Number</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Rec Qty</th>
+                    <th>Unit</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in po_lines %}
+                    <tr>
+                        <td>{{ line.part_number }}</td>
+                        <td>{{ line.part_description }}</td>
+                        <td>{{ line.part_qty }}</td>
+                        <td>{{ line.part_received_qty }}</td>
+                        <td>{{ line.part_unit }}</td>
+                        <td>{{ line.part_price }}</td>
+                        <td>{{ line.part_line_total }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <a href="{{ url_for('view_all_pos') }}">All POs</a>
+    </div>
+    <div>
+        <a href="{{ url_for('edit_po', po_number=po_number.po_number) }}">Edit PO</a>
+    </div>
+{% endblock %}

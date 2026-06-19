@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Import materials{% endblock %}
+
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+
+{% block content %}
+    {% if errors %}
+        {% for part_number, errs in errors.items() %}    
+            <div class="card mb-3">
+                <div class="card-header">
+                    <strong>{{ part_number }}</strong>
+                </div>
+                
+                <div class="card-body">
+                    <ul>
+                        {% for err in errs %}
+                            <li>
+                            <strong>{{ err.column }}</strong> → {{ err.type }}
+                            {% if err.value is not none %}
+                                ({{ err.value }})
+                            {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            
+        {% endfor %}
+        
+    {% endif %}
+    <div>
+        <h2>Import from file</h2>
+        <form action="{{url_for('import_material')}}" method="POST" enctype="multipart/form-data">
+            <div>
+                <label>Select CSV file</label>
+                <input type="file" id="file" name="file" accept=".csv" required>
+            </div>
+            <button type="submit"class="btn btn-primary">Import</button>
+        </form>
+        
+        {% with message = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="mt-3 alert alert-info">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+    </div>
+    
+{% block footer %}{% endblock %}
+{% endblock %}

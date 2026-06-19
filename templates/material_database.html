@@ -1,0 +1,69 @@
+{% from "helpers/form_helpers.html" import render_field %} 
+{% extends 'base.html' %}
+
+{% block title %}Materials Data Base{% endblock %}
+
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+{% block content %}
+    <div>
+        <h1>Material Data Base</h1>
+    </div>
+    <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+            <td><strong>{{ form.part_number.label }}</strong></td>
+            <td><strong>{{ form.vendor_part_number.label }}</strong></td>
+            <td><strong>{{ form.description.label }}</strong></td>
+            <td><strong>{{ form.lead_time.label }}</strong></td>
+            <td><strong>{{ form.price.label }}</strong></td>
+            <td><strong>{{ form.supplier.label }}</strong></td>
+            <td><strong>{{ form.moq.label }}</strong></td>
+            <td><strong>{{ form.addition_date.label }}</strong></td>
+            <td><strong>{{ form.family.label }}</strong></td>
+            <td><strong>{{ form.unit.label }}</strong></td>
+        </thead>
+        <tbody>
+            {% if not items %}
+                <h1>Empty list</h1>
+            {% else %}
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            {{ item.part_number }}
+                        </td>
+                        <td>
+                            {{ item.vendor_part_number }}
+                        </td>
+                        <td>
+                            {{ item.description }}
+                        </td>
+                        <td>
+                            {{ item.lead_time }}
+                        </td>
+                        <td>
+                            {{ item.price }}
+                        </td>
+                        <td>
+                            {{ item.supplier }}
+                        </td>
+                        <td>
+                            {{ item.moq }}
+                        </td>
+                        <td>
+                            {{ item.addition_date }}
+                        </td>
+                        <td>
+                            {{ item.family }}
+                        </td>
+                        <td>
+                            {{ item.unit }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+{% block footer %}{% endblock %}
+{% endblock %}

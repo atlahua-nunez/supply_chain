@@ -1,0 +1,40 @@
+{% from "helpers/form_helpers.html" import render_field %}
+
+{% extends "base.html" %}
+{% block title %} Add Material {% endblock %}
+{% block head %}
+    {{ super() }}
+{% endblock %}
+
+
+
+{% block content %}
+    <h1>Add part number</h1>
+    
+    <form action="{{ url_for('add_material') }}" method="POST">
+        {{ form.hidden_tag() }}
+        
+        {{ render_field(form.part_number) }}
+
+        {{ render_field(form.vendor_part_number) }}
+
+        {{ render_field(form.description) }}
+
+        {{ render_field(form.lead_time) }}
+
+        {{ render_field(form.price) }}
+
+        {{ render_field(form.supplier) }}
+
+        {{ render_field(form.addition_date) }}
+
+        {{ render_field(form.moq) }}
+
+        {{ form.submit(class="btn btn-primary") }}
+
+    </form>
+    <div>
+        <a href="{{url_for('import_material')}}">Import list of materials</a>
+    </div>
+{% block footer %}{% endblock %}
+{% endblock %}
