@@ -1,3 +1,154 @@
-nav {
+html, body {
+    height:100%;
+}
+body {
+    background-color: #F8F9FA;
+    display: flex;
+    height: 100vh;
+}
+
+main {
+    
+    flex: 1;
+    min-width: 0;
+}
+
+/* nav {
     display: block;
+    background-color: #212529;
+} */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.page-header p {
+    margin: 0.25rem 0 0;
+    color: #6c757d;
+}
+
+.card {
+    background-color: white;
+}
+
+.sidebar {
+    
+    width: 240px;
+    min-height: 100vh;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar footer {
+    margin-top: auto;
+}
+
+ul {
+    list-style-type:none;
+}
+
+.dashboard-section {
+    margin-bottom: 2rem;
+}
+
+.section-header {
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.section-header h2 {
+    margin: 0;
+    padding-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.kpi {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    padding: 1rem 1.25rem;
+}
+
+.kpi-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6c757d;
+}
+
+.kpi-value {
+    margin-top: 0.5rem;
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: #212529;
+}
+
+.section-header-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-header-action h2 {
+    margin: 0;
+}
+
+.section-header-action a {
+    font-size: 0.875rem;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.data-table th,
+.data-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.data-table th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c757d;
+    text-transform: uppercase;
+}
+
+.data-table td {
+    font-size: 0.875rem;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: #6c757d;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
 }

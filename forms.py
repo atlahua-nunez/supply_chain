@@ -1,18 +1,14 @@
 from flask_wtf import FlaskForm
 from datetime import date, datetime
-from wtforms import StringField, IntegerField, FloatField, DateField, SubmitField, FormField, FieldList, DateTimeLocalField
+from wtforms import StringField, IntegerField, FloatField, DateField, SubmitField, FormField, FieldList, DateTimeLocalField, HiddenField
 from wtforms.validators import DataRequired, URL, Email, NumberRange, Optional
 
 class InvetoryReceptionForm(FlaskForm):
     part_number = StringField('Part Number', validators=[DataRequired()])
-    supplier = StringField('Supplier', validators=[DataRequired()])
-    description = StringField('Description', validators=[Optional()])
     received_qty = FloatField('Received Qty', validators=[DataRequired()])
     recieved_at = DateTimeLocalField('Received Date', format='%Y-%m-%dT%H:%M', default=datetime.today, 
     render_kw={'readonly': True})
     issued_qty = FloatField('Issued qty', validators=[Optional()])
-    #po_line_item_id = StringField('PO item', validators=[DataRequired()])
-    po_receipt = StringField('PO recepit', validators=[Optional()])
     submit = SubmitField('Submit')
 
 
@@ -35,21 +31,24 @@ class PartNumForm(FlaskForm):
 class LineItemForm(FlaskForm):
     class Meta:
         csrf = False
+    line_id = HiddenField()
     part_number = StringField('Part Number', validators=[Optional()], render_kw={'autofocus':True})
     part_description = StringField('Description', validators=[Optional()], render_kw={'readonly': True})
-    part_qty = FloatField('Qty', validators=[Optional()],)
-    part_received_qty = FloatField('Rec Qty', validators=[Optional()], render_kw={'readonly':True})
+    part_qty = FloatField('Qty', validators=[Optional()])
+    part_received_qty = FloatField('Rec Qty', validators=[Optional()], render_kw={'readonly': True})
     part_unit = StringField('Unit', validators=[Optional()], render_kw={'readonly': True})
     part_price = FloatField('Price', validators=[Optional()], render_kw={'readonly': True})
     part_line_total = FloatField('Total', validators=[Optional()], render_kw={'readonly':True})
     #TODO: add field fo required date
 
 class NewPoForm(FlaskForm):
+    po_id = HiddenField()
     po_number = StringField('PO Number', validators=[Optional()])
-    po_creation_date = DateTimeLocalField('Creation Date', default=date.today)
+    po_creation_date = DateTimeLocalField('Received Date', format='%Y-%m-%dT%H:%M', default=datetime.today, 
+    render_kw={'readonly': True})
     supplier = StringField('Supplier', render_kw={'readonly':True})
     po_status = StringField('Status', default='Open', render_kw={'readonly': True})
     po_total = FloatField('Grand Total', validators=[Optional()], render_kw={'readonly':True})
-    line_item = FieldList(FormField(LineItemForm), min_entries=5)
+    line_item = FieldList(FormField(LineItemForm), min_entries=1)
     submit = SubmitField('Create')
     

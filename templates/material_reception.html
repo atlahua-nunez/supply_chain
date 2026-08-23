@@ -15,72 +15,73 @@
         {{ form.hidden_tag() }}
         
         {{ render_field(form.part_number) }}
-        {{ render_field(form.supplier) }}
-        {{ render_field(form.description) }}
         {{ render_field(form.recieved_at) }}
-        {{ render_field(form.received_qty) }}
         {{ render_field(form.issued_qty) }}
         
 
-        {{ form.submit(class="btn btn-primary") }}
+        {{ form.submit(class="btn btn-primary", value='Search') }}
 
     </form>
-<div>
-    <div>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>
-                        PO Number
-                    </th>
-                    <th>
-                        Creation Date
-                    </th>
-                    <th>
-                        Supplier
-                    </th>
-                    <th>
-                        Status
-                    </th>
-                    <th>
-                        Total
-                    </th>
-                </tr>
-                
-            </thead>
-            <tbody>
-                {% for po in all_pos %}
-                    <tr>
-                        <td>
-                            <form method="POST">
-                                <button 
-                                    type="button"
-                                    name="selected_po"
-                                    value="{{ po.id }}"
-                                    class="btn btn-link">
-                                    {{po.po_number}}
-                                </button>
-                            </form>
-                        </td>
-                        <td>
-                            {{po.po_creation_date}}
-                        </td>
-                        <td>
-                            {{po.supplier}}
-                        </td>
-                        <td>
-                            {{po.po_status}}
-                        </td>
-                        <td>
-                            {{po.po_total}}
-                        </td>
-                    </tr>    
-                {% endfor %}
-            </tbody>
-            
-        </table>
-    </div>
-</div>
-{% include '_po_lines.html' %}
+
+    {% if view == 'po_list' %}
+        <div>
+            <div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>
+                                PO Number
+                            </th>
+                            <th>
+                                Creation Date
+                            </th>
+                            <th>
+                                Supplier
+                            </th>
+                            <th>
+                                Status
+                            </th>
+                            <th>
+                                Total
+                            </th>
+                        </tr>
+                        
+                    </thead>
+                    <tbody>
+                        {% for po in all_pos %}
+                            <tr>
+                                <td>
+                                    <form method="POST">
+                                        <button 
+                                            type="submit"
+                                            name="selected_po"
+                                            value="{{po.id}}"
+                                            class="btn btn-link">
+                                            {{po.po_number}}
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    {{po.po_creation_date}}
+                                </td>
+                                <td>
+                                    {{po.supplier}}
+                                </td>
+                                <td>
+                                    {{po.po_status}}
+                                </td>
+                                <td>
+                                    {{po.po_total}}
+                                </td>
+                            </tr>    
+                        {% endfor %}
+                    </tbody>
+                    
+                </table>
+            </div>
+        </div>
+    {% elif view == 'po_detail' %}
+        {% include '_po_lines.html' %}
+    {% endif %}
 
 {% endblock %}

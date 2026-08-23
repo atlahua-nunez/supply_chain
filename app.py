@@ -4,9 +4,9 @@ from typing import List
 from collections import defaultdict
 from werkzeug.utils import secure_filename
 import datetime
-from flask import Flask, request, render_template, redirect, url_for, flash, abort
+from flask import Flask, request, render_template, redirect, url_for, flash, abort, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select
+from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship
 from sqlalchemy.dialects.postgresql import insert
 from forms import InvetoryReceptionForm, PartNumForm, NewPoForm, LineItemForm
@@ -30,13 +30,12 @@ class InventoryTransaction(db.Model):
 
     id:Mapped[int] = mapped_column(primary_key=True)
     part_number:Mapped[str] = mapped_column(String(50), unique=True)
-    supplier:Mapped[str] = mapped_column(String(50))
-    description:Mapped[str] = mapped_column(String(50))
     recieved_at:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     received_qty:Mapped[float] = mapped_column(Float)
     issued_qty:Mapped[float] = mapped_column(Float)
-    po_receipt:Mapped[str] = mapped_column(String)
-    #po_line_item_id:Mapped[str] = mapped_column(Integer)
+    supplier:Mapped[str] = mapped_column(String)
+    po_number:Mapped[str] = mapped_column(String)
+    
 
 class InventoryStock(db.Model):
     __table_name__ = "inventory_on_hand"
@@ -98,13 +97,33 @@ with app.app_context():
 #Home route
 @app.route("/", methods =['GET', 'POST'])
 def home():
-    form = InvetoryReceptionForm()
+    po_id = (
+        select(PurchaseOrder)
+            .order_by(PurchaseOrder.id.desc()).limit(1))
+    numbers_of_pos = db.session.execute(po_id).scalar()
+
+    parts = (
+        select(PartNumber)
+        .order_by(PartNumber.id.desc())
+                .limit(1)
+    )
+    total_parts = db.session.execute(parts).scalar()
+    
+    amount = (
+        select(func.sum(PurchaseOrder.po_total))
+    )
+    total_amount = db.session.execute(amount).scalar()
+
     item = (
         select(InventoryTransaction)
         .order_by(InventoryTransaction.id)
     )
     all_items = db.session.execute(item).scalars().all()
-    return render_template("index.html", form=form, items=all_items)
+    return render_template("index.html", 
+                        items=all_items, 
+                        numbers_of_pos=numbers_of_pos, 
+                        total_amount=total_amount, 
+                        total_parts=total_parts)
 
 
 #Add new part number individually
@@ -136,42 +155,144 @@ def add_material():
 @app.route("/material_reception", methods=['GET','POST'])
 def material_reception():
     form = InvetoryReceptionForm()
-    if form.validate_on_submit():
-        part_supplier = None
-        input_part_number = form.part_number.data
-        #input_po_receipt = form.po_receipt.data
-        if input_part_number:
-            part = (select(PartNumber)
-                    .where(PartNumber.part_number == input_part_number))
-            part_exists = db.session.execute(part).scalar()
-            print(f"Part {part_exists}")
-            
-            
-            if part_exists:
+    po_form = NewPoForm()
+    
+    
+    if request.method == 'POST':
+        all_pos=[]
+        po_lines = []
+        
+        #search part number
+        if "submit" in request.form:
+            input_part_number = form.part_number.data
+            #input_po_receipt = form.po_receipt.data
+            if input_part_number:
+                part = (select(PartNumber)
+                        .where(PartNumber.part_number == input_part_number))
+                part_exists = db.session.execute(part).scalar()
+                print(f"Part {part_exists}")
+                if not part_exists:
+                    flash(f"Ther is no PO with this part number: {input_part_number}", "danger")
+                    return render_template("material_reception.html", form=form, all_pos=all_pos, view='po_list')
                 
-                pos = (select(PurchaseOrder)
-                        .join(PoLineItem)
-                        .where(PoLineItem.part_number==input_part_number, 
-                            PurchaseOrder.po_status=='Open')
+                if part_exists:
+                    
+                    pos = (select(PurchaseOrder)
+                            .join(PoLineItem)
+                            .where(PoLineItem.part_number==input_part_number, 
+                                PurchaseOrder.po_status=='Open')
+                            )
+                    all_pos = db.session.execute(pos).scalars().all()
+                    print(f'List of POs {all_pos}')
+                    #part_supplier = part_exists.supplier
+                    #print(request.form)
+            
+            return render_template("material_reception.html", form=form, all_pos=all_pos, view='po_list')
+
+        elif "selected_po" in request.form:
+                
+                # print("CLICK DETECTADO")
+                # print(request.form)
+                selected_po_id = request.form.get("selected_po")
+                print(f"PO = {selected_po_id}")
+                if selected_po_id:
+                    purchase_order = (select(PurchaseOrder)
+                                    .where(PurchaseOrder.id==selected_po_id)
+                                    )
+                    po = db.session.execute(purchase_order).scalar_one_or_none()
+                    print(f"value = {po}")
+                    
+                line = (select(PoLineItem)
+                    .where(PoLineItem.po_id == po.id)
+                    .order_by(PoLineItem.part_number))
+                po_lines = db.session.execute(line).scalars().all()
+                po_form.line_item.entries = []
+                for line in po_lines:
+                    po_form.line_item.append_entry({
+                        "line_id": line.id,
+                        'part_number': line.part_number,
+                        'part_description': line.part_description,
+                        'part_qty': line.part_qty,
+                        'part_received_qty': line.part_received_qty,
+                        'part_unit': line.part_unit,
+                        'part_price': line.part_price,
+                        'part_line_total': line.part_line_total,
+                    })
+                po_form.po_creation_date.data = po.po_creation_date
+                po_form.supplier.data = po.supplier
+                po_form.po_status.data = po.po_status
+                po_form.po_total.data = po.po_total
+
+                # print(po_form)
+                # print(hasattr(po_form, "po_id"))
+                # print(po_form.po_id)
+                
+
+                print("ANTES DE RENDER")
+                #print(po.id)
+                po_form.po_id.data = po.id
+                #print(po_form.po_id.data)
+                print(po_form.po_id.data)
+                print(type(po_form.po_id.data))
+                
+                po = db.session.get(PurchaseOrder, po_form.po_id.data)
+                print(po)
+                
+                
+                # print(request.form.get("po_id"))
+                # print(po_form.po_id.data)
+                return render_template("material_reception.html", form=form, po_form=po_form, po=po, all_pos=all_pos, view='po_detail')
+        elif "receive_material" in request.form:
+            po_id = po_form.po_id.data
+            po = db.session.get(PurchaseOrder, po_id)
+            print(po)
+            print(f"length = {len(po_form.line_item)}")
+            for form_line in po_form.line_item:
+                    print("----------")
+                    print("line_id:", form_line.line_id.data)
+                    print("received:", form_line.part_received_qty.data)
+                    
+                    line_id = form_line.line_id.data
+                    received_qty = float(form_line.part_received_qty.data)
+                    
+                    db_line = db.session.get(PoLineItem, line_id)
+                    db_line.part_received_qty += received_qty
+                    
+                    print(po_form.supplier)
+                    print(po_form.po_number)
+
+                    movement = InventoryTransaction(
+                        part_number = db_line.part_number,
+                        recieved_at = form.recieved_at.data,
+                        received_qty = received_qty,
+                        issued_qty = 0,
+                        supplier =  po.supplier,
+                        po_number = po.po_number,
+                    )
+                    db.session.add(movement)
+
+                    stock = (
+                        select(InventoryStock)
+                        .where(InventoryStock.part_number == db_line.part_number)
+                    )
+                    
+                    stock_item = db.session.execute(stock).scalar_one_or_none()
+                    
+                    if stock_item:
+                        stock_item.on_hand_qty += received_qty
+                    else:
+                        stock_item = InventoryStock(
+                            part_number = db_line.part_number,
+                            on_hand_qty = db_line.part_received_qty,
+                            last_update=form.recieved_at.data,
                         )
-                all_pos = db.session.execute(pos).scalars().all()
-                print(f'List of POs {all_pos}')
-                part_supplier = part_exists.supplier
-                new_item = InventoryTransaction(
-                    part_number = input_part_number,
-                    supplier = part_supplier,
-                    description = part_exists.description,
-                    recieved_at = form.recieved_at.data,
-                    received_qty = form.received_qty.data,
-                )
-        return render_template("material_reception.html", form=form, all_pos=all_pos)
-            #     db.session.add(new_item)
-            #     db.session.commit()
-            #     flash('Material received correctly', 'success')
-            #     return redirect(url_for('material_reception', all_pos=all_pos))
-            # else:
-            #     flash(f'Part {input_part_number} does not exist', 'danger')
-            #     return render_template("material_reception.html", form=form)
+                    db.session.add(stock_item)
+
+            db.session.commit()
+            flash('Success!', 'success')
+            
+                
+        return render_template("material_reception.html", form=form, po=po, all_pos=all_pos)
     return render_template("material_reception.html", form=form)
     
 
@@ -199,7 +320,14 @@ def material_db():
         .order_by(PartNumber.id)
     )
     db_item = db.session.execute(stmt).scalars().all()
-    return render_template('material_database.html', form=form, items=db_item)
+    return render_template('material_database.html', 
+                        form=form, 
+                        items=db_item,
+                        page_title="Material Database",
+                        page_description="Manage material and part number information.",
+                        action_text="New Material",
+                        action_url=url_for('add_material')
+                        )
 
 
 
@@ -253,7 +381,7 @@ def new_po():
                     break
 
             elif input_part_number or input_qty:
-                flash(f"Line {line.part_number.data}: Please complete all required fields.", 'danger')
+                flash(f"Line {line.part_number.data} and {input_qty} must be present: Please complete all required fields.", 'danger')
                 return render_template(
                     "po_form.html",
                     form=form,
@@ -269,7 +397,8 @@ def new_po():
                 form=form,
                 is_new=True,
                 is_edit=False,
-                form_action=url_for("new_po")
+                form_action=url_for("new_po"),
+                page_title="New PO",
             )     
         
 
@@ -306,7 +435,8 @@ def new_po():
     form=form,
     is_new=True,
     is_edit=False,
-    form_action=url_for("new_po")
+    form_action=url_for("new_po"),
+    page_title="New PO",
 )
 
 
@@ -322,12 +452,14 @@ def edit_po(po_number):
     if purchase_order is None:
         flash('Purchase order not found!', 'error')
         return redirect(url_for('view_all_pos'))
+    
     line = (select(PoLineItem)
             .where(PoLineItem.po_id == purchase_order.id)
             .order_by(PoLineItem.part_number))
     po_lines = db.session.execute(line).scalars().all()
     print(po_lines)
     print(len(po_lines))
+    
     if request.method == 'GET':
         #po_total = 0
         form.line_item.entries = []
@@ -369,7 +501,8 @@ def edit_po(po_number):
     form=form,
     is_new=False,
     is_edit=True,
-    form_action=url_for("edit_po", po_number=po_number)
+    form_action=url_for("edit_po", po_number=po_number),
+    page_title="Edit PO",
 )
 
 
@@ -438,7 +571,7 @@ def import_material():
         df['addition_date'] = pd.to_datetime(df['addition_date'],dayfirst=True)
         
         #df['lead_time'] = df['lead_time'].str.strip()
-        df['lead_time'] = pd.to_numeric(df['lead_time'], errors='coerce', downcast='integer')
+        df['lead_time'] = pd.to_numeric(df['lead_time'], errors='coerce', downcast='float')
         
         #df['price'] = df['price'].str.strip()
         df['price'] = pd.to_numeric(df['price'], errors='coerce', downcast='float')

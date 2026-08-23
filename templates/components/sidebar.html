@@ -1,0 +1,81 @@
+<aside class="sidebar">                
+        <header>
+            <p>
+                SCM
+            </p>
+            <p>
+                Supply Chain <br>Management
+            </br>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="alert alert-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% endwith %}
+            
+
+
+        </header>
+        
+        <nav>
+            
+            <a href="{{ url_for('home') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <span>
+            
+            <h6><i class="bi-box-seam"></i> Inventory</h6>
+                <ul>
+                    
+                    <li>
+                        <a href="{{ url_for('material_db')}}">Materials</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('import_material') }}">Import PN</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('add_material') }}">New Material</a>
+                    </li>
+                </ul>
+                
+            <span>
+            
+            <h6><i class="bi-cart3"></i> Purchasing</h6>
+            <ul>
+                <li>
+                    <a href="{{ url_for('new_po') }}">New Purchase Order</a>
+                </li>
+                <li>
+                    <a href="{{ url_for('view_all_pos') }}">All Purchase Orders</a>
+                </li>
+                
+            </ul>
+            <span>
+            
+            <h6><i class="bi-truck"></i> Receiving</h6>
+                <ul>
+                    <li>
+                        <a  href="{{ url_for('material_reception') }}">Material Reception</a>
+                    </li>
+                </ul>
+            
+            <h6><i class="bi-building"></i> Warehouse</h6>
+
+            <h6 class="text-muted"><i class="bi-bar-chart text-muted"></i> Reports</h6>
+            
+            <h6 class="text-muted"><i class="bi-gear text-muted"></i> Settings</h6>
+            
+        </nav>
+        
+        <footer>
+            <p>
+                v0.1.0
+            </p> 
+            <p>
+                Atlahua SCM
+            </p>
+            
+        </footer>
+    
+</aside>

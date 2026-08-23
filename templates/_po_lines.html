@@ -1,101 +1,117 @@
+{% from "helpers/form_helpers.html" import render_field %} 
 <div>
     <form action="{{ form_action }}" method="POST" name="po_form">
         
-
-        {{ form.hidden_tag() }}
+        {{ po_form.hidden_tag() }}
+        
+        <div>
+            <span><strong>PO Number:</strong> </span> {{ po.po_number }}
+            
+        </div>
 
         <div>
-            {{ render_field(form.po_creation_date) }}
+            <span><strong>Created:</strong> </span> {{ po.po_creation_date }}
         </div>
 
         <div class="po-supplier">
-            {{ render_field(form.supplier) }}
+            <span><strong>Supplier:</strong> </span> {{ po.supplier }}
         </divclass>
 
         <div>
-            {{ render_field(form.po_status) }}
+            <span><strong>Status:</strong> </span> {{ po.po_status }}
         </div>
 
         <div class="po-total">
-            {{ render_field(form.po_total) }}
+            <span><strong>Total:</strong> </span> {{ po.po_total }}
         </div>
 
         <h3>Line Items</h3>
 
         <div id="line-items-table">
-            <table class="table table-striped table-hover table-bordered">
+            <table class="table table-hover align-middle"">
                 <thead>
                     <tr>
                         <th>Item</th>
-                        <th>{{ form.line_item[0].part_number.label }}</th>
-                        <th>{{ form.line_item[0].part_description.label }}</th>
-                        <th>{{ form.line_item[0].part_qty.label }}</th>
-                        <th>{{ form.line_item[0].part_received_qty.label }}</th>
-                        <th>{{ form.line_item[0].part_price.label }}</th>
-                        <th>{{ form.line_item[0].part_unit.label }}</th>
-                        <th>{{ form.line_item[0].part_line_total.label }}</th>
+                        <th>{{ po_form.line_item[0].part_number.label }}</th>
+                        <th>{{ po_form.line_item[0].part_description.label }}</th>
+                        <th>{{ po_form.line_item[0].part_qty.label }}</th>
+                        <th>{{ po_form.line_item[0].part_received_qty.label }}</th>
+                        <th>{{ po_form.line_item[0].part_price.label }}</th>
+                        <th>{{ po_form.line_item[0].part_unit.label }}</th>
+                        <th>{{ po_form.line_item[0].part_line_total.label }}</th>
                     </tr>
                 </thead>
 
                 <tbody class="po-line-items">
-                    {% for line in form.line_item %}
-                    <tr class="line-item">
+                    
+                    {% for line in po_form.line_item %}
+                        {{ line.hidden_tag() }}
+                        <tr class="line-item">
 
-                        <td>Line Item {{ loop.index }}</td>
+                            <td>Line Item {{ loop.index }}</td>
 
-                        <td>
-                            {{ line.part_number(
-                                class="form-control part-number",
-                                readonly=is_edit
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_number(
+                                    class="form-control part-number",
+                                    readonly=True
+                                ) }}
+                            </td>
 
-                        <td>
-                            {{ line.part_description(
-                                class="form-control",
-                                readonly=True
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_description(
+                                    class="form-control",
+                                    readonly=True
+                                ) }}
+                            </td>
 
-                        <td>
-                            {{ line.part_qty(
-                                class="form-control part-qty"
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_qty(
+                                    class="form-control part-qty",
+                                    readonly = True
+                                ) }}
+                            </td>
 
-                        <td>
-                            {{ line.part_received_qty(
-                                class="form-control",
-                                readonly=is_new
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_received_qty(
+                                    class="form-control",
+                                    readonly= False
+                                ) }}
+                            </td>
 
-                        <td>
-                            {{ line.part_price(
-                                class="form-control part-price",
-                                step="0.01",
-                                readonly=is_new
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_price(
+                                    class="form-control part-price",
+                                    step="0.01",
+                                    readonly=True
+                                ) }}
+                            </td>
 
-                        <td>
-                            {{ line.part_unit(
-                                class="form-control",
-                                readonly=True
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_unit(
+                                    class="form-control",
+                                    readonly=True
+                                ) }}
+                            </td>
 
-                        <td>
-                            {{ line.part_line_total(
-                                class="form-control line-total",
-                                readonly=True
-                            ) }}
-                        </td>
+                            <td>
+                                {{ line.part_line_total(
+                                    class="form-control line-total",
+                                    readonly=True
+                                ) }}
+                            </td>
 
-                    </tr>
+                        </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
-        {{ form.submit(class="btn btn-primary") }}
+        <button 
+            type="submit"
+            name="receive_material"
+            value="Save"
+            class="btn btn-primary">
+            Receive material
+        </button>
+
+        

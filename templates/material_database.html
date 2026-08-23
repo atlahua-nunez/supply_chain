@@ -1,17 +1,16 @@
 {% from "helpers/form_helpers.html" import render_field %} 
 {% extends 'base.html' %}
 
-{% block title %}Materials Data Base{% endblock %}
+
 
 {% block head %}
     {{ super() }}
+
 {% endblock %}
 
 {% block content %}
-    <div>
-        <h1>Material Data Base</h1>
-    </div>
-    <table class="table table-hover table-bordered">
+    
+    <table class="table table-hover align-middle"">
         <thead class="table-dark">
             <td><strong>{{ form.part_number.label }}</strong></td>
             <td><strong>{{ form.vendor_part_number.label }}</strong></td>
@@ -65,5 +64,5 @@
             {% endif %}
         </tbody>
     </table>
-{% block footer %}{% endblock %}
+
 {% endblock %}

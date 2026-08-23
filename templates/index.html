@@ -5,74 +5,128 @@
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-sm-3 mb-3 mb-sm-0">
-            <div class="card" style="width: 18rem;">
-                <div class="card-body">
-                    <h5 class="card-title">Number of POs</h5>
-                    <p class="card-text">9999</p>
-                </div> 
-            </div>
-        </div>
-        <div class="col-sm-3 mb-3 mb-sm-0">
-            <div class="card" style="width: 18rem;">
-                <div class="card-body">
-                    <h5 class="card-title">Open PO amount</h5>
-                    <p class="card-text">$9999</p>
-                </div> 
-            </div>
-        </div>
-        <div class="col-sm-3 mb-3 mb-sm-0">
-            <div class="card" style="width: 18rem;">
-                <div class="card-body">
-                    <h5 class="card-title">Part numbers in database</h5>
-                    <p class="card-text">9999</p>
-                </div> 
-            </div>
-        </div>
-        <div class="col-sm-3 mb-3 mb-sm-0">
-            <div class="card" style="width: 18rem;">
-                <div class="card-body">
-                    <h5 class="card-title">Inventory amount</h5>
-                    <p class="card-text">$9999</p>
-                </div> 
-            </div>
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Purchaising</h2>
         </div>
 
-    </div> 
-</div>
+        <div class="kpi-grid">
 
-<h1>Inventory page</h1>
-<table class="table table-striped table-hover">
-    {% if not items %}
-        <h1>Empty list</h1>
-    {% else %}
-        <tr>
-            <th>{{ form.part_number.label }}</th>
-            <th>{{ form.supplier.label }}</th>
-            <th>{{ form.description.label }}</th>
-            <th>{{ form.recieved_date.label }}</th>
-            <th>{{ form.received_qty.label }}</th>
-            <th>{{ form.po_receipt.label }}</th>
-        </tr>
+            <div class="kpi">
+                <div class="kpi-label">Open Purchase Orders</div>
+                <div class="kpi-value">{{ numbers_of_pos.id }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="kpi-label">Open PO Value</div>
+                <div class="kpi-value">
+                    ${{ "{:,.2f}".format(total_amount) }}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
         
-            {% for item in items %}
-                <tr>
-                    <td><a href="{{ url_for('check_details', part_number=item.part_number) }}">{{ item.part_number }}</a></td>
-                    <td>{{ item.supplier }}</td>
-                    <td>{{ item.description }}</td>
-                    <td>{{ item.recieved_date }}</td>
-                    <td>{{ item.received_qty }}</td>
-                    <td>{{ item.po_receipt }}</td>
-                </tr>
-            {% endfor %}
-        {% endif %}
-</table>
+        <div class="section-header">
+            <h2>Inventory</h2>
+        </div>
 
-{% block scripts %}
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-{% endblock %}
+        <div class="kpi-grid">
+
+            <div class="kpi">
+                <div class="kpi-label">Active Part Numbers</div>
+                <div class="kpi-value">{{ total_parts.id }}</div>
+            </div>
+
+            <div class="kpi">
+                <div class="kpi-label">Inventory Value</div>
+                <div class="kpi-value">
+                    $9,999
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+
+    <div class="section-header section-header-action">
+
+        <h2>Recent Inventory Activity</h2>
+
+        <a href="{{ url_for('material_reception') }}">
+            View All
+        </a>
+
+    </div>
+
+    {% if not items %}
+
+        <div class="empty-state">
+            No inventory activity available.
+        </div>
+
+    {% else %}
+
+        <div class="table-container">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Part Number</th>
+                        <th>Received</th>
+                        <th class="text-end">Qty</th>
+                        <th>Supplier</th>
+                        <th>PO Number</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                        <tr>
+
+                            <td>
+                                <a href="{{ url_for('check_details', part_number=item.part_number) }}">
+                                    {{ item.part_number }}
+                                </a>
+                            </td>
+
+                            <td>
+                                {{ item.recieved_at }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ item.received_qty }}
+                            </td>
+
+                            <td>
+                                {{ item.supplier }}
+                            </td>
+
+                            <td>
+                                {{ item.po_number }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+    {% block scripts %}
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    {% endblock %}
 
 {% endblock %}
 

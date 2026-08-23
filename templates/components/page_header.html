@@ -1,0 +1,20 @@
+<div class="page-header">
+
+    <div class="page-header-info">
+        <h1>{{ title }}</h1>
+
+        {% if description %}
+            <p>{{ description }}</p>
+        {% endif %}
+    </div>
+
+    {% if action_url %}
+        <div class="page-header-action">
+
+            <a href="{{ action_url }}" class="btn btn-primary">
+                {{ action_text }}
+            </a>
+        </div>
+    {% endif %}
+
+</div>

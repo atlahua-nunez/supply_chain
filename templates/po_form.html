@@ -5,7 +5,7 @@
 {% extends 'base.html' %}
 
 
-{% block title %} New PO {% endblock %}
+{% include "components/page_header.html" %}
 
 {% block content %}
 <div>
@@ -33,20 +33,21 @@
         <h3>Line Items</h3>
 
         <div id="line-items-table">
-            <table class="table table-striped table-hover table-bordered">
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>{{ form.line_item[0].part_number.label }}</th>
-                        <th>{{ form.line_item[0].part_description.label }}</th>
-                        <th>{{ form.line_item[0].part_qty.label }}</th>
-                        <th>{{ form.line_item[0].part_received_qty.label }}</th>
-                        <th>{{ form.line_item[0].part_price.label }}</th>
-                        <th>{{ form.line_item[0].part_unit.label }}</th>
-                        <th>{{ form.line_item[0].part_line_total.label }}</th>
-                    </tr>
-                </thead>
-
+            <table class="table table-hover align-middle"">
+                {% if form.line_item|length > 0 %}
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>{{ form.line_item[0].part_number.label }}</th>
+                            <th>{{ form.line_item[0].part_description.label }}</th>
+                            <th>{{ form.line_item[0].part_qty.label }}</th>
+                            <th>{{ form.line_item[0].part_received_qty.label }}</th>
+                            <th>{{ form.line_item[0].part_price.label }}</th>
+                            <th>{{ form.line_item[0].part_unit.label }}</th>
+                            <th>{{ form.line_item[0].part_line_total.label }}</th>
+                        </tr>
+                    </thead>
+                {% endif %}
                 <tbody class="po-line-items">
                     {% for line in form.line_item %}
                     <tr class="line-item">
@@ -108,15 +109,15 @@
             </table>
         </div>
 
-        {{ form.submit(class="btn btn-primary") }}
+        {{ form.submit(class="btn btn-primary", value="Save") }}
 
 
         {% if is_new %}
-        <div>
-            <button type="button" id="add-line-btn" class="btn btn-secondary">
-                Add Lines
-            </button>
-        </div>
+            <div>
+                <button type="button" id="add-line-btn" class="btn btn-secondary">
+                    Add Lines
+                </button>
+            </div>
         {% endif %}
 
         <div>
