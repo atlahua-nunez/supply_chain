@@ -98,8 +98,8 @@ with app.app_context():
 @app.route("/", methods =['GET', 'POST'])
 def home():
     po_id = (
-        select(PurchaseOrder)
-            .order_by(PurchaseOrder.id.desc()).limit(1))
+        select(func.count(PurchaseOrder.id))
+        )
     numbers_of_pos = db.session.execute(po_id).scalar()
 
     parts = (
@@ -114,11 +114,11 @@ def home():
     )
     total_amount = db.session.execute(amount).scalar()
 
-    item = (
+    stmt = (
         select(InventoryTransaction)
-        .order_by(InventoryTransaction.id)
+        .order_by(InventoryTransaction.recieved_at.desc()).limit(10)
     )
-    all_items = db.session.execute(item).scalars().all()
+    all_items = db.session.execute(stmt).scalars().all()
     return render_template("index.html", 
                         items=all_items, 
                         numbers_of_pos=numbers_of_pos, 
@@ -223,9 +223,6 @@ def material_reception():
                 po_form.po_status.data = po.po_status
                 po_form.po_total.data = po.po_total
 
-                # print(po_form)
-                # print(hasattr(po_form, "po_id"))
-                # print(po_form.po_id)
                 
 
                 print("ANTES DE RENDER")
