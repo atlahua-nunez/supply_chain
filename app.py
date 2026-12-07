@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 import datetime
 from flask import Flask, request, render_template, redirect, url_for, flash, abort, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text
+from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship
 from sqlalchemy.dialects.postgresql import insert
 from forms import InvetoryReceptionForm, PartNumForm, NewPoForm, LineItemForm
@@ -53,7 +53,7 @@ class PartNumber(db.Model):
     supplier:Mapped[str] = mapped_column(String(50))
     lead_time:Mapped[int] = mapped_column(Integer)
     vendor_part_number:Mapped[str] = mapped_column(String(50))
-    price:Mapped[float] = mapped_column(Float)
+    price:Mapped[Numeric] = mapped_column(Numeric)
     description:Mapped[str] = mapped_column(String(50))
     addition_date:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     moq:Mapped[str] = mapped_column(String(50))
@@ -66,7 +66,7 @@ class PurchaseOrder(db.Model):
     po_number:Mapped[str] = mapped_column(String(50))
     po_status:Mapped[str] = mapped_column(String)
     supplier:Mapped[str] = mapped_column(String)
-    po_total:Mapped[float] = mapped_column(Float)
+    po_total:Mapped[Numeric] = mapped_column(Numeric(2, 2))
     po_creation_date:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     
     line_item:Mapped[List['PoLineItem']] = relationship('PoLineItem', back_populates='po')
@@ -80,11 +80,11 @@ class PoLineItem(db.Model):
     po_id:Mapped[int] = mapped_column(ForeignKey('purchase_order.id'))
     part_number:Mapped[str] = mapped_column(String(50))
     part_description:Mapped[str] = mapped_column(String(50))
-    part_qty:Mapped[float] = mapped_column(Float)
-    part_received_qty:Mapped[float] = mapped_column(Float)
+    part_qty:Mapped[Numeric] = mapped_column(Numeric(2, 2))
+    part_received_qty:Mapped[Numeric] = mapped_column(Numeric(2, 2))
     part_unit:Mapped[str] = mapped_column(String)
-    part_price:Mapped[float] = mapped_column(Float)
-    part_line_total:Mapped[float] = mapped_column(Float)
+    part_price:Mapped[Numeric] = mapped_column(Numeric(2, 2))
+    part_line_total:Mapped[Numeric] = mapped_column(Numeric(2, 2))
 
     po:Mapped['PurchaseOrder'] = relationship('PurchaseOrder', back_populates='line_item')
 
