@@ -164,22 +164,22 @@ def material_reception():
         
         #search part number
         if "submit" in request.form:
-            input_part_number = form.part_number.data
+            #input_part_number = form.part_number.data
             #input_po_receipt = form.po_receipt.data
-            if input_part_number:
+            if form.part_number.data:
                 part = (select(PartNumber)
-                        .where(PartNumber.part_number == input_part_number))
+                        .where(PartNumber.part_number == form.part_number.data))
                 part_exists = db.session.execute(part).scalar()
                 print(f"Part {part_exists}")
                 if not part_exists:
-                    flash(f"Ther is no PO with this part number: {input_part_number}", "danger")
+                    flash(f"Ther is no PO with this part number: {form.part_number.data}", "danger")
                     return render_template("material_reception.html", form=form, all_pos=all_pos, view='po_list')
                 
                 if part_exists:
                     
                     pos = (select(PurchaseOrder)
                             .join(PoLineItem)
-                            .where(PoLineItem.part_number==input_part_number, 
+                            .where(PoLineItem.part_number==form.part_number.data, 
                                 PurchaseOrder.po_status=='Open')
                             )
                     all_pos = db.session.execute(pos).scalars().all()
@@ -367,7 +367,7 @@ def new_po():
                         part_line_total = line.part_qty.data * part_exists.price,
                         
                     )
-                    if part_exists.supplier == part_supplier:
+                    if part_supplier:
                         valid_lines.append(new_line)
                         print(valid_lines)
                         print(part_exists.supplier)
