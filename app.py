@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 import datetime
 from flask import Flask, request, render_template, redirect, url_for, flash, abort, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text, NUMERIC, DECIMAL
+from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship
 from sqlalchemy.dialects.postgresql import insert
 from forms import InvetoryReceptionForm, PartNumForm, NewPoForm, LineItemForm
@@ -53,7 +53,7 @@ class PartNumber(db.Model):
     supplier:Mapped[str] = mapped_column(String(50))
     lead_time:Mapped[int] = mapped_column(Integer)
     vendor_part_number:Mapped[str] = mapped_column(String(50))
-    price:Mapped[float] = mapped_column(Float)
+    price:Mapped[Numeric] = mapped_column(Numeric)
     description:Mapped[str] = mapped_column(String(50))
     addition_date:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     moq:Mapped[str] = mapped_column(String(50))
@@ -66,7 +66,7 @@ class PurchaseOrder(db.Model):
     po_number:Mapped[str] = mapped_column(String(50))
     po_status:Mapped[str] = mapped_column(String)
     supplier:Mapped[str] = mapped_column(String)
-    po_total:Mapped[float] = mapped_column(Float)
+    po_total:Mapped[Numeric] = mapped_column(Numeric(2, 2))
     po_creation_date:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     
     line_item:Mapped[List['PoLineItem']] = relationship('PoLineItem', back_populates='po_id')
@@ -80,11 +80,11 @@ class PoLineItem(db.Model):
     po_id:Mapped[int] = mapped_column(ForeignKey('purchase_order.id'))
     part_number:Mapped[str] = mapped_column(String(50))
     part_description:Mapped[str] = mapped_column(String(50))
-    part_qty:Mapped[float] = mapped_column(Float)
-    part_received_qty:Mapped[float] = mapped_column(Float)
+    part_qty:Mapped[Numeric] = mapped_column(Numeric(2, 2))
+    part_received_qty:Mapped[Numeric] = mapped_column(Numeric(2, 2))
     part_unit:Mapped[str] = mapped_column(String)
-    part_price:Mapped[NUMERIC] = mapped_column(NUMERIC)
-    part_line_total:Mapped[NUMERIC] = mapped_column(NUMERIC)
+    part_price:Mapped[float] = mapped_column(Float)
+    part_line_total:Mapped[float] = mapped_column(Float)
 
     po:Mapped['PurchaseOrder'] = relationship('PurchaseOrder', back_populates='line_item')
 
@@ -98,8 +98,8 @@ with app.app_context():
 @app.route("/", methods =['GET', 'POST'])
 def home():
     po_id = (
-        select(PurchaseOrder)
-            .order_by(PurchaseOrder.id.desc()).limit(1))
+        select(func.count(PurchaseOrder.id))
+        )
     numbers_of_pos = db.session.execute(po_id).scalar()
 
     parts = (
@@ -114,11 +114,11 @@ def home():
     )
     total_amount = db.session.execute(amount).scalar()
 
-    item = (
+    stmt = (
         select(InventoryTransaction)
-        .order_by(InventoryTransaction.id)
+        .order_by(InventoryTransaction.recieved_at.desc()).limit(10)
     )
-    all_items = db.session.execute(item).scalars().all()
+    all_items = db.session.execute(stmt).scalars().all()
     return render_template("index.html", 
                         items=all_items, 
                         numbers_of_pos=numbers_of_pos, 
@@ -164,22 +164,22 @@ def material_reception():
         
         #search part number
         if "submit" in request.form:
-            input_part_number = form.part_number.data
+            #input_part_number = form.part_number.data
             #input_po_receipt = form.po_receipt.data
-            if input_part_number:
+            if form.part_number.data:
                 part = (select(PartNumber)
-                        .where(PartNumber.part_number == input_part_number))
+                        .where(PartNumber.part_number == form.part_number.data))
                 part_exists = db.session.execute(part).scalar()
                 print(f"Part {part_exists}")
                 if not part_exists:
-                    flash(f"Ther is no PO with this part number: {input_part_number}", "danger")
+                    flash(f"Ther is no PO with this part number: {form.part_number.data}", "danger")
                     return render_template("material_reception.html", form=form, all_pos=all_pos, view='po_list')
                 
                 if part_exists:
                     
                     pos = (select(PurchaseOrder)
                             .join(PoLineItem)
-                            .where(PoLineItem.part_number==input_part_number, 
+                            .where(PoLineItem.part_number==form.part_number.data, 
                                 PurchaseOrder.po_status=='Open')
                             )
                     all_pos = db.session.execute(pos).scalars().all()
@@ -223,9 +223,6 @@ def material_reception():
                 po_form.po_status.data = po.po_status
                 po_form.po_total.data = po.po_total
 
-                # print(po_form)
-                # print(hasattr(po_form, "po_id"))
-                # print(po_form.po_id)
                 
 
                 print("ANTES DE RENDER")
@@ -370,7 +367,7 @@ def new_po():
                         part_line_total = line.part_qty.data * part_exists.price,
                         
                     )
-                    if part_exists.supplier == part_supplier:
+                    if part_supplier:
                         valid_lines.append(new_line)
                         print(valid_lines)
                         print(part_exists.supplier)

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %} Material windows {% endblock %}
+{% block title %} Dashboard  {% endblock %}
 {% block head %}
     {{ super() }}
 {% endblock %}
@@ -7,7 +7,7 @@
 {% block content %}
     <section class="dashboard-section">
         <div class="section-header">
-            <h2>Purchaising</h2>
+            <h2>Purchasing</h2>
         </div>
 
         <div class="kpi-grid">
@@ -95,7 +95,7 @@
                             </td>
 
                             <td>
-                                {{ item.recieved_at }}
+                                {{ item.recieved_at.strftime('%Y-%m-%d %H:%M') }}
                             </td>
 
                             <td class="text-end">
