@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 import datetime
 from flask import Flask, request, render_template, redirect, url_for, flash, abort, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text
+from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, exists, func, Identity, select, text, NUMERIC, DECIMAL
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship
 from sqlalchemy.dialects.postgresql import insert
 from forms import InvetoryReceptionForm, PartNumForm, NewPoForm, LineItemForm
@@ -29,7 +29,7 @@ class InventoryTransaction(db.Model):
     __tablename__ = "inventory_transaction"
 
     id:Mapped[int] = mapped_column(primary_key=True)
-    part_number:Mapped[str] = mapped_column(String(50), unique=True)
+    part_number:Mapped[str] = mapped_column(String(50))
     recieved_at:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     received_qty:Mapped[float] = mapped_column(Float)
     issued_qty:Mapped[float] = mapped_column(Float)
@@ -38,10 +38,10 @@ class InventoryTransaction(db.Model):
     
 
 class InventoryStock(db.Model):
-    __table_name__ = "inventory_on_hand"
+    __tablename__ = "inventory_on_hand"
     
     id:Mapped[int] = mapped_column(primary_key=True)
-    part_number:Mapped[str] = mapped_column(String(50))
+    part_number:Mapped[str] = mapped_column(String(50), unique=True)
     on_hand_qty:Mapped[float] = mapped_column(Float)
     last_update:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
 
@@ -69,7 +69,7 @@ class PurchaseOrder(db.Model):
     po_total:Mapped[float] = mapped_column(Float)
     po_creation_date:Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.now)
     
-    line_item:Mapped[List['PoLineItem']] = relationship('PoLineItem', back_populates='po')
+    line_item:Mapped[List['PoLineItem']] = relationship('PoLineItem', back_populates='po_id')
 
     def generate_po_number(self):
         self.po_number = f"PO-{self.id:04d}"
@@ -83,8 +83,8 @@ class PoLineItem(db.Model):
     part_qty:Mapped[float] = mapped_column(Float)
     part_received_qty:Mapped[float] = mapped_column(Float)
     part_unit:Mapped[str] = mapped_column(String)
-    part_price:Mapped[float] = mapped_column(Float)
-    part_line_total:Mapped[float] = mapped_column(Float)
+    part_price:Mapped[NUMERIC] = mapped_column(NUMERIC)
+    part_line_total:Mapped[NUMERIC] = mapped_column(NUMERIC)
 
     po:Mapped['PurchaseOrder'] = relationship('PurchaseOrder', back_populates='line_item')
 
